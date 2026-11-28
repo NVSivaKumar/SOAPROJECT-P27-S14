@@ -35,15 +35,15 @@ const Complaints = ({ role = 'CUSTOMER' }: { role?: string }) => {
 
   const getStatusBadge = (status: string) => {
     const styles: any = {
-      OPEN: 'bg-background text-gold border border-gold',
-      ASSIGNED: 'bg-background text-gold-bronze border border-gold-bronze',
-      IN_PROGRESS: 'bg-background text-gold-bright border border-gold-bright',
-      ESCALATED: 'bg-glass-panel text-gold-bright border border-gold-bright',
-      RESOLVED: 'bg-background text-gold border border-gold',
-      CLOSED: 'bg-background text-text-muted border border-glass-border'
+      OPEN: 'bg-glass-fill text-gold border border-gold/50',
+      ASSIGNED: 'bg-glass-fill text-gold-bronze border border-gold-bronze/50',
+      IN_PROGRESS: 'bg-glass-fill text-gold-bright border border-gold-bright/50',
+      ESCALATED: 'bg-glass-fill text-gold-bright border border-gold-bright/60',
+      RESOLVED: 'bg-glass-fill text-gold border border-gold/50',
+      CLOSED: 'bg-glass-fill text-text-muted border border-glass-border'
     };
     return (
-      <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full tracking-wide ${styles[status] || 'bg-background text-text-muted border border-glass-border'}`}>
+      <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full backdrop-blur-sm tracking-wide shadow-[inset_0_1px_0_var(--color-glass-highlight)] ${styles[status] || 'bg-glass-fill text-text-muted border border-glass-border'}`}>
         {status.replace('_', ' ')}
       </span>
     );
@@ -120,7 +120,7 @@ const Complaints = ({ role = 'CUSTOMER' }: { role?: string }) => {
       {loading ? (
         <div className="flex justify-center items-center h-64"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold"></div></div>
       ) : (
-        <div className="glass-panel overflow-hidden rounded-lg-glass shadow-lg">
+        <div className="glass-panel overflow-hidden rounded-lg-glass">
           <ul className="divide-y divide-glass-border">
             {filteredComplaints.length === 0 ? (
               <li className="px-6 py-12 text-center text-text-muted">
@@ -129,7 +129,7 @@ const Complaints = ({ role = 'CUSTOMER' }: { role?: string }) => {
             ) : (
               filteredComplaints.map((complaint) => (
                 <li key={complaint.id}>
-                  <Link to={`/complaints/${complaint.id}`} className="block hover:bg-background/40 transition-all duration-300 group">
+                  <Link to={`/complaints/${complaint.id}`} className="block hover:bg-glass-fill/60 transition-colors duration-200 group">
                     <div className="px-6 py-5 flex items-center">
                       <div className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between">
                         <div className="truncate w-1/3">

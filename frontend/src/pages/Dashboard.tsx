@@ -68,10 +68,10 @@ const Dashboard = ({ role = 'CUSTOMER' }: DashboardProps) => {
   }));
 
   const StatCard = ({ title, value, icon: Icon, color }: any) => (
-    <div className="glass-panel rounded-md-glass p-6 flex flex-col justify-between transition-all hover:-translate-y-[2px] duration-300 group">
+    <div className="glass-panel rounded-md-glass p-6 flex flex-col justify-between transition-all hover:-translate-y-[2px] duration-200 group">
       <div className="flex items-center justify-between mb-4">
-        <div className={`p-2.5 rounded-sm-glass bg-glass-fill backdrop-blur-sm border border-glass-border group-hover:border-gold-bright transition-colors`}>
-          <Icon className={`w-5 h-5 ${color}`} style={{ filter: 'drop-shadow(0px 0px 8px currentColor)' }} />
+        <div className="p-2.5 rounded-sm-glass bg-glass-fill backdrop-blur-sm border border-glass-border shadow-[inset_0_1px_0_var(--color-glass-highlight)] group-hover:border-gold/50 transition-colors">
+          <Icon className={`w-5 h-5 ${color}`} />
         </div>
       </div>
       <div>
@@ -113,11 +113,11 @@ const Dashboard = ({ role = 'CUSTOMER' }: DashboardProps) => {
                     dataKey="value"
                   >
                     {statusData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} style={{ filter: `drop-shadow(0px 0px 6px ${entry.color})` }} />
+                      <Cell key={`cell-${index}`} fill={entry.color} stroke="var(--color-glass-border)" strokeWidth={1} />
                     ))}
                   </Pie>
                   <Tooltip 
-                    contentStyle={{ backgroundColor: 'var(--color-bg)', border: '1px solid var(--color-glass-border)', borderRadius: '16px', color: 'var(--color-text-main)', backdropFilter: 'blur(16px)' }}
+                    contentStyle={{ backgroundColor: 'var(--color-glass-popover)', border: '1px solid var(--color-glass-border)', borderRadius: '16px', color: 'var(--color-text-main)', backdropFilter: 'blur(20px)', boxShadow: 'var(--shadow-glass)' }}
                     itemStyle={{ color: 'var(--color-text-main)', fontFamily: '"Space Mono", monospace' }}
                   />
                 </PieChart>
@@ -143,7 +143,7 @@ const Dashboard = ({ role = 'CUSTOMER' }: DashboardProps) => {
                   <YAxis axisLine={false} tickLine={false} allowDecimals={false} stroke="var(--color-text-muted)" />
                   <Tooltip 
                     cursor={{ fill: 'var(--color-glass-fill)' }} 
-                    contentStyle={{ backgroundColor: 'var(--color-bg)', border: '1px solid var(--color-glass-border)', borderRadius: '16px', color: 'var(--color-text-main)', backdropFilter: 'blur(16px)' }}
+                    contentStyle={{ backgroundColor: 'var(--color-glass-popover)', border: '1px solid var(--color-glass-border)', borderRadius: '16px', color: 'var(--color-text-main)', backdropFilter: 'blur(20px)', boxShadow: 'var(--shadow-glass)' }}
                   />
                   <Bar dataKey="value" fill="var(--color-gold)" radius={[4, 4, 0, 0]} />
                 </BarChart>

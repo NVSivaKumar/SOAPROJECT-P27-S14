@@ -52,15 +52,15 @@ const ComplaintDetails = () => {
 
   const getStatusBadge = (status: string) => {
     const styles: any = {
-      OPEN: 'bg-background text-gold border border-gold',
-      ASSIGNED: 'bg-background text-gold-bronze border border-gold-bronze',
-      IN_PROGRESS: 'bg-background text-gold-bright border border-gold-bright',
-      ESCALATED: 'bg-glass-panel text-gold-bright border border-gold-bright',
-      RESOLVED: 'bg-background text-gold border border-gold',
-      CLOSED: 'bg-background text-text-muted border border-glass-border'
+      OPEN: 'bg-glass-fill text-gold border border-gold/50',
+      ASSIGNED: 'bg-glass-fill text-gold-bronze border border-gold-bronze/50',
+      IN_PROGRESS: 'bg-glass-fill text-gold-bright border border-gold-bright/50',
+      ESCALATED: 'bg-glass-fill text-gold-bright border border-gold-bright/60',
+      RESOLVED: 'bg-glass-fill text-gold border border-gold/50',
+      CLOSED: 'bg-glass-fill text-text-muted border border-glass-border'
     };
     return (
-      <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full tracking-wide ${styles[status] || 'bg-background text-text-muted border border-glass-border'}`}>
+      <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full backdrop-blur-sm tracking-wide shadow-[inset_0_1px_0_var(--color-glass-highlight)] ${styles[status] || 'bg-glass-fill text-text-muted border border-glass-border'}`}>
         {status.replace('_', ' ')}
       </span>
     );
@@ -130,7 +130,7 @@ const ComplaintDetails = () => {
         {/* Main Content */}
         <div className="md:col-span-2 space-y-6">
           <div className="glass-panel-lg overflow-hidden">
-            <div className="px-6 py-6 border-b border-glass-border bg-background/30">
+            <div className="px-6 py-6 border-b border-glass-border bg-glass-fill/50">
               <h3 className="text-xl font-serif text-text-main tracking-wide">{complaint.title}</h3>
             </div>
             <div className="px-6 py-6">

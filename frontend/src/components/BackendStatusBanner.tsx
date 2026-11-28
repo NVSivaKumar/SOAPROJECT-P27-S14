@@ -29,7 +29,7 @@ export const BackendStatusBanner: React.FC = () => {
 
 
       {status === 'offline' && (
-        <div className="bg-background border-b border-gold-bronze text-gold-bright text-xs font-mono font-semibold px-4 py-2 flex items-center justify-center space-x-2 shadow-sm">
+        <div className="glass-popover border-x-0 border-t-0 border-b border-gold-bronze/40 text-gold-bright text-xs font-mono font-semibold px-4 py-2 flex items-center justify-center space-x-2">
           <WifiOff className="w-4 h-4" />
           <span>Backend Server is offline or unreachable (Gateway: http://localhost:8080)</span>
         </div>
