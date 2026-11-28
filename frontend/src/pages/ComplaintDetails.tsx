@@ -90,8 +90,8 @@ const ComplaintDetails = () => {
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
         <div className="flex items-center space-x-4">
-          <button 
-            onClick={() => navigate(-1)} 
+          <button
+            onClick={() => navigate(-1)}
             className="text-text-muted hover:text-gold transition-colors"
           >
             <ArrowLeft className="h-6 w-6" />
@@ -107,16 +107,16 @@ const ComplaintDetails = () => {
 
         <div className="flex items-center space-x-3">
           {(user?.role === 'AGENT' || user?.role === 'ADMIN') && complaint.status !== 'RESOLVED' && complaint.status !== 'CLOSED' && (
-            <button 
+            <button
               onClick={handleResolve}
               className="px-5 py-2.5 bg-gold-gradient text-background rounded-sm-glass hover:-translate-y-[2px] transition-transform shadow-lg border-none text-sm font-medium"
             >
               Resolve Ticket
             </button>
           )}
-          
+
           {user?.role === 'ADMIN' && (
-            <button 
+            <button
               onClick={handleDelete}
               className="px-5 py-2.5 bg-glass-fill backdrop-blur-sm border border-gold-bronze text-gold-bronze rounded-sm-glass hover:bg-glass-panel shadow-sm transition-all text-sm font-medium"
             >
@@ -145,7 +145,7 @@ const ComplaintDetails = () => {
         <div className="space-y-6">
           <div className="glass-panel-lg p-6 space-y-5">
             <h3 className="font-serif text-lg text-text-main border-b border-glass-border pb-3">Ticket Information</h3>
-            
+
             <div className="flex items-start space-x-3 text-sm">
               <Tag className="w-5 h-5 text-gold mt-0.5" />
               <div>
@@ -171,7 +171,7 @@ const ComplaintDetails = () => {
                 </div>
               </div>
             )}
-            
+
             {complaint.assignedDepartment && (
               <div className="flex items-start space-x-3 text-sm">
                 <Clock className="w-5 h-5 text-gold mt-0.5" />

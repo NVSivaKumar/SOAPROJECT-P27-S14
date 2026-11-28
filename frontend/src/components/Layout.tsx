@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth, ThemeToggle } from '../context/AuthContext';
-import { 
-  Home, 
-  FileText, 
-  PlusCircle, 
-  LogOut, 
-  Bell, 
-  Menu, 
+import {
+  Home,
+  FileText,
+  PlusCircle,
+  LogOut,
+  Bell,
+  Menu,
   X,
   User,
   CheckCircle,
@@ -30,6 +30,56 @@ const decodeJwtPayload = (token: string) => {
   }
 };
 
+// Isolated 1s session timer so ticking every second does not re-render Layout or <Outlet />
+const SessionTimer = memo(({ token }: { token: string | null }) => {
+  const [sessionTimeLeft, setSessionTimeLeft] = useState<string>('--:--:--');
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  const updateSessionTime = useCallback(() => {
+    if (!token) {
+      setSessionTimeLeft('No session');
+      return;
+    }
+    const payload = decodeJwtPayload(token);
+    if (!payload?.exp) {
+      setSessionTimeLeft('No expiry');
+      return;
+    }
+    const diffSec = Math.floor((payload.exp * 1000 - Date.now()) / 1000);
+    if (diffSec <= 0) {
+      setSessionExpired(true);
+      setSessionTimeLeft('Expired');
+      return;
+    }
+    setSessionExpired(false);
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const s = diffSec % 60;
+    setSessionTimeLeft(
+      `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+    );
+  }, [token]);
+
+  useEffect(() => {
+    updateSessionTime();
+    const interval = setInterval(updateSessionTime, 1000);
+    return () => clearInterval(interval);
+  }, [updateSessionTime]);
+
+  return (
+    <div
+      className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md glass-panel border text-xs font-mono transition-colors ${sessionExpired
+        ? 'border-red-500/50 text-red-400'
+        : 'border-glass-border text-text-muted'
+        }`}
+      title="Session time remaining"
+    >
+      <Clock size={12} className={sessionExpired ? 'text-red-400' : 'text-gold'} />
+      <span className={sessionExpired ? 'text-red-400' : 'text-text-main'}>{sessionTimeLeft}</span>
+    </div>
+  );
+});
+
 const Layout = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -39,16 +89,16 @@ const Layout = () => {
   const [notifications, setNotifications] = useState<any[]>([]);
   const notificationsRef = useRef<HTMLDivElement>(null);
 
-  // JWT + Session state
-  const [jwtToken, setJwtToken] = useState<string | null>(null);
-  const [sessionTimeLeft, setSessionTimeLeft] = useState<string>('--:--:--');
-  const [sessionExpired, setSessionExpired] = useState(false);
+  // JWT state
+  const [jwtToken] = useState<string | null>(() => localStorage.getItem('token'));
   const [showJwt, setShowJwt] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     fetchUnreadNotifications();
-    const interval = setInterval(fetchUnreadNotifications, 30000); // Poll every 30s
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchUnreadNotifications();
+    }, 30000); // Poll every 30s when tab is visible
     return () => clearInterval(interval);
   }, []);
 
@@ -64,43 +114,6 @@ const Layout = () => {
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showNotifications]);
-
-  // Load token and start session countdown
-  const updateSessionTime = useCallback(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      setJwtToken(null);
-      setSessionTimeLeft('No session');
-      return;
-    }
-    setJwtToken(token);
-    const payload = decodeJwtPayload(token);
-    if (!payload?.exp) {
-      setSessionTimeLeft('No expiry');
-      return;
-    }
-    const nowMs = Date.now();
-    const expMs = payload.exp * 1000;
-    const diffSec = Math.floor((expMs - nowMs) / 1000);
-    if (diffSec <= 0) {
-      setSessionExpired(true);
-      setSessionTimeLeft('Expired');
-      return;
-    }
-    setSessionExpired(false);
-    const h = Math.floor(diffSec / 3600);
-    const m = Math.floor((diffSec % 3600) / 60);
-    const s = diffSec % 60;
-    setSessionTimeLeft(
-      `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-    );
-  }, []);
-
-  useEffect(() => {
-    updateSessionTime();
-    const interval = setInterval(updateSessionTime, 1000);
-    return () => clearInterval(interval);
-  }, [updateSessionTime]);
 
   const handleCopyToken = () => {
     if (!jwtToken) return;
@@ -191,63 +204,61 @@ const Layout = () => {
               <span>ResolveNow</span>
             </span>
           </div>
-        
-        <div className="flex-1 overflow-y-auto py-4 pt-20 md:pt-4">
-          <nav className="space-y-1.5 px-3">
-            {getNavLinks().map((link) => {
-              const Icon = link.icon;
-              const isActive = location.pathname === link.path;
-              return (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  className={`${
-                    isActive
+
+          <div className="flex-1 overflow-y-auto py-4 pt-20 md:pt-4">
+            <nav className="space-y-1.5 px-3">
+              {getNavLinks().map((link) => {
+                const Icon = link.icon;
+                const isActive = location.pathname === link.path;
+                return (
+                  <Link
+                    key={link.name}
+                    to={link.path}
+                    className={`${isActive
                       ? 'bg-glass-fill text-gold-bright border border-glass-border shadow-[inset_0_1px_0_var(--color-glass-highlight)]'
                       : 'text-text-muted hover:bg-glass-fill/60 hover:text-text-main border border-transparent'
-                  } group flex items-center px-4 py-3 text-sm font-medium rounded-md-glass transition-all duration-200`}
-                  onClick={() => setIsSidebarOpen(false)}
-                >
-                  <Icon
-                    className={`${
-                      isActive ? 'text-gold-bright' : 'text-text-muted group-hover:text-text-main'
-                    } mr-4 flex-shrink-0 h-5 w-5 transition-colors`}
-                  />
-                  {link.name}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+                      } group flex items-center px-4 py-3 text-sm font-medium rounded-md-glass transition-all duration-200`}
+                    onClick={() => setIsSidebarOpen(false)}
+                  >
+                    <Icon
+                      className={`${isActive ? 'text-gold-bright' : 'text-text-muted group-hover:text-text-main'
+                        } mr-4 flex-shrink-0 h-5 w-5 transition-colors`}
+                    />
+                    {link.name}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
 
-        <div className="flex-shrink-0 flex border-t border-glass-border p-4">
-          <div className="flex-shrink-0 w-full group block">
-            <div className="flex items-center">
-              <div>
-                <div className="h-10 w-10 rounded-full bg-gold-gradient text-background flex items-center justify-center shadow-lg">
-                  <User size={20} />
+          <div className="flex-shrink-0 flex border-t border-glass-border p-4">
+            <div className="flex-shrink-0 w-full group block">
+              <div className="flex items-center">
+                <div>
+                  <div className="h-10 w-10 rounded-full bg-gold-gradient text-background flex items-center justify-center shadow-lg">
+                    <User size={20} />
+                  </div>
                 </div>
+                <div className="ml-3">
+                  <p className="text-sm font-medium text-text-main transition-colors">
+                    {user?.name}
+                  </p>
+                  <p className="text-xs font-medium text-text-muted font-mono transition-colors">
+                    {user?.role}
+                  </p>
+                </div>
+                <button
+                  onClick={logout}
+                  className="ml-auto text-text-muted hover:text-gold-bronze transition-colors"
+                  title="Logout"
+                >
+                  <LogOut size={18} />
+                </button>
               </div>
-              <div className="ml-3">
-                <p className="text-sm font-medium text-text-main transition-colors">
-                  {user?.name}
-                </p>
-                <p className="text-xs font-medium text-text-muted font-mono transition-colors">
-                  {user?.role}
-                </p>
-              </div>
-              <button 
-                onClick={logout}
-                className="ml-auto text-text-muted hover:text-gold-bronze transition-colors"
-                title="Logout"
-              >
-                <LogOut size={18} />
-              </button>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden bg-transparent">
@@ -293,21 +304,11 @@ const Layout = () => {
             </div>
 
             {/* Session Time */}
-            <div
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md glass-panel border text-xs font-mono transition-colors ${
-                sessionExpired
-                  ? 'border-red-500/50 text-red-400'
-                  : 'border-glass-border text-text-muted'
-              }`}
-              title="Session time remaining"
-            >
-              <Clock size={12} className={sessionExpired ? 'text-red-400' : 'text-gold'} />
-              <span className={sessionExpired ? 'text-red-400' : 'text-text-main'}>{sessionTimeLeft}</span>
-            </div>
+            <SessionTimer token={jwtToken} />
 
             <ThemeToggle />
             <div ref={notificationsRef} className="relative">
-              <button 
+              <button
                 className="text-text-muted hover:text-gold hover:bg-glass-fill rounded-md-glass transition-colors relative p-2"
                 onClick={() => setShowNotifications(!showNotifications)}
               >
@@ -326,7 +327,7 @@ const Layout = () => {
                     <h3 className="text-sm font-serif font-medium text-text-main">Notifications</h3>
                     <div className="flex items-center space-x-3">
                       {unreadNotifications > 0 && (
-                        <button 
+                        <button
                           onClick={markAllAsRead}
                           className="text-xs text-text-muted hover:text-gold-bright transition-colors"
                         >
@@ -349,8 +350,8 @@ const Layout = () => {
                       </div>
                     ) : (
                       notifications.map((notification) => (
-                        <div 
-                          key={notification.id} 
+                        <div
+                          key={notification.id}
                           className="px-4 py-3 border-b border-glass-border hover:bg-glass-panel cursor-pointer transition-colors"
                           onClick={() => markAsRead(notification.id)}
                         >

@@ -41,7 +41,7 @@ const Register = () => {
         <ThemeToggle />
       </div>
       {/* Background Elements */}
-      
+
       <BackendStatusBanner />
       <div className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 z-10">
         <div className="max-w-md w-full space-y-8 glass-panel p-10 rounded-lg-glass border-glass-border">
@@ -56,7 +56,7 @@ const Register = () => {
               Join ResolveNow to manage your service requests
             </p>
           </div>
-          
+
           {error && (
             <div className="bg-glass-panel border-l-4 border-gold-bronze p-4 mb-4">
               <div className="flex items-center">
@@ -136,7 +136,7 @@ const Register = () => {
               </button>
             </div>
           </form>
-          
+
           <div className="text-center mt-4">
             <p className="text-sm text-text-muted">
               Already have an account?{' '}

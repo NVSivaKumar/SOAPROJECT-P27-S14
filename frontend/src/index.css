@@ -158,8 +158,7 @@ input:-webkit-autofill:active {
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    filter: blur(3px);
-    opacity: 0.26;
+    opacity: 0.22;
     pointer-events: none;
     z-index: 0;
   }

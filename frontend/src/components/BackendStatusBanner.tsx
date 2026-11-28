@@ -20,7 +20,9 @@ export const BackendStatusBanner: React.FC = () => {
 
   useEffect(() => {
     checkStatus();
-    const interval = setInterval(checkStatus, 5000);
+    const interval = setInterval(() => {
+      if (!document.hidden) checkStatus();
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
