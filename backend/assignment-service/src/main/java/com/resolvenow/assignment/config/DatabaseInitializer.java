@@ -1,0 +1,92 @@
+package com.resolvenow.assignment.config;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import javax.sql.DataSource;
+import java.sql.*;
+
+/**
+ * Automatically creates the target PostgreSQL database if it does not exist.
+ * Runs before Spring JPA initialises, so services never fail with "database does not exist".
+ */
+@Configuration
+public class DatabaseInitializer {
+
+    private static final Logger log = LoggerFactory.getLogger(DatabaseInitializer.class);
+    private static final String DRIVER   = "org.postgresql.Driver";
+    private static final String ADMIN_DB = "postgres";
+
+    @Value("${spring.datasource.url}")
+    private String url;
+
+    @Value("${spring.datasource.username}")
+    private String username;
+
+    @Value("${spring.datasource.password}")
+    private String password;
+
+    @Primary
+    @Bean
+    public DataSource dataSource() {
+        ensureDatabaseExists(url, username, password);
+        return buildHikari(url, username, password);
+    }
+
+    private static void ensureDatabaseExists(String targetUrl, String user, String pass) {
+        String dbName   = parseDbName(targetUrl);
+        String adminUrl = replaceDbName(targetUrl, ADMIN_DB);
+
+        try (Connection conn = DriverManager.getConnection(adminUrl, user, pass)) {
+
+            if (dbExists(conn, dbName)) {
+                log.info("[DB-Init] '{}' already exists — skipping creation.", dbName);
+                return;
+            }
+
+            log.info("[DB-Init] '{}' not found — creating ...", dbName);
+            try (Statement stmt = conn.createStatement()) {
+                stmt.execute("CREATE DATABASE \"" + dbName + "\"");
+            }
+            log.info("[DB-Init] '{}' created successfully.", dbName);
+
+        } catch (SQLException e) {
+            log.error("[DB-Init] Could not auto-create '{}': {}", dbName, e.getMessage());
+        }
+    }
+
+    private static boolean dbExists(Connection conn, String dbName) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT 1 FROM pg_database WHERE datname = ?")) {
+            ps.setString(1, dbName);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private static String parseDbName(String url) {
+        return url.substring(url.lastIndexOf('/') + 1).split("\\?")[0];
+    }
+
+    private static String replaceDbName(String url, String newDb) {
+        return url.substring(0, url.lastIndexOf('/') + 1) + newDb;
+    }
+
+    private static DataSource buildHikari(String url, String user, String pass) {
+        HikariConfig cfg = new HikariConfig();
+        cfg.setJdbcUrl(url);
+        cfg.setUsername(user);
+        cfg.setPassword(pass);
+        cfg.setDriverClassName(DRIVER);
+        cfg.setMaximumPoolSize(10);
+        cfg.setConnectionTimeout(30_000);
+        return new HikariDataSource(cfg);
+    }
+}
