@@ -126,7 +126,6 @@ input:-webkit-autofill:active {
       var(--shadow-glass);
     -webkit-backdrop-filter: blur(2.5px) saturate(135%);
     backdrop-filter: blur(2.5px) saturate(135%);
-    backdrop-filter: url(#liquid-glass-refract) blur(2.5px) saturate(135%);
     transform: translateZ(0);
     transition: box-shadow 220ms ease, transform 220ms ease;
   }
@@ -144,7 +143,6 @@ input:-webkit-autofill:active {
       var(--shadow-glass-lg);
     -webkit-backdrop-filter: blur(3px) saturate(140%);
     backdrop-filter: blur(3px) saturate(140%);
-    backdrop-filter: url(#liquid-glass-refract) blur(3px) saturate(140%);
   }
 
   /* GPU-composited feathered chromatic dispersion inside the refracted edge (no hard border) */
@@ -193,6 +191,18 @@ input:-webkit-autofill:active {
       inset 0 1px 0 0 var(--color-glass-highlight),
       inset 1px 0 0 0 var(--color-glass-rim-left),
       var(--shadow-glass-lg);
+  }
+}
+
+@supports (backdrop-filter: url("#liquid-glass-refract")) {
+  @layer components {
+    .glass-panel {
+      backdrop-filter: url("#liquid-glass-refract") blur(2.5px) saturate(135%);
+    }
+
+    .glass-panel-lg {
+      backdrop-filter: url("#liquid-glass-refract") blur(3px) saturate(140%);
+    }
   }
 }
 
