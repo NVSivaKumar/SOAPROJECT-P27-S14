@@ -5,7 +5,21 @@ spring:
   application:
     name: api-gateway
   cloud:
+    loadbalancer:
+      cache:
+        enabled: true
+        ttl: 10s
+        capacity: 256
+      retry:
+        enabled: true
     gateway:
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 10s
+        pool:
+          type: elastic
+          max-idle-time: 30s
+          max-life-time: 60s
       default-filters:
         - AuthenticationFilter
       routes:
@@ -28,6 +42,7 @@ spring:
 
 eureka:
   client:
+    registry-fetch-interval-seconds: 10
     service-url:
       defaultZone: http://localhost:8761/eureka/
   instance:

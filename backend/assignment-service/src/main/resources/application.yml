@@ -4,6 +4,14 @@ server:
 spring:
   application:
     name: ASSIGNMENT-SERVICE
+  cloud:
+    loadbalancer:
+      cache:
+        enabled: true
+        ttl: 10s
+        capacity: 128
+      retry:
+        enabled: true
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:soa_project}
     username: ${DB_USERNAME:postgres}
@@ -19,6 +27,7 @@ spring:
 
 eureka:
   client:
+    registry-fetch-interval-seconds: 10
     service-url:
       defaultZone: http://localhost:8761/eureka/
   instance:
